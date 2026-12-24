@@ -1,0 +1,27 @@
+namespace Game;
+//        ^ definition.module
+
+enum Color : byte { Red }
+//   ^ definition.enum
+//                  ^ definition.constant
+
+union Equipment { Weapon }
+//    ^ definition.class
+//                ^ reference.type
+
+table Monster {
+//    ^ definition.class
+  color:Color;
+//      ^ reference.type
+}
+
+rpc_service Storage {
+//          ^ definition.interface
+  Store(Monster):Stat;
+//^ definition.method
+//      ^ reference.type
+//               ^ reference.type
+}
+
+root_type Monster;
+//        ^ reference.type

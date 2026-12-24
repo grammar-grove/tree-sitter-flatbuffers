@@ -1,4 +1,4 @@
-// Several rules copied from https://github.com/mitchellh/tree-sitter-proto/blob/main/grammar.js
+// Several rules copied from https://github.com/mitchellh/tree-sitter-proto/blob/main/grammar.js (MIT, see LICENSE).
 
 // FlatBuffers spec: https://flatbuffers.dev/flatbuffers_grammar.html
 const letter = /[a-zA-Z]/,
@@ -85,11 +85,9 @@ module.exports = grammar({
       ),
 
     documentation: ($) => token(seq("///", /.*/)),
-    include: ($) =>
-      seq("include", field(FIELD_KEY.include_name, $.string_constant), ";"),
+    include: ($) => seq("include", field(FIELD_KEY.include_name, $.string_constant), ";"),
 
-    namespace_decl: ($) =>
-      seq("namespace", field(FIELD_KEY.namespace_ident, $.full_ident), ";"),
+    namespace_decl: ($) => seq("namespace", field(FIELD_KEY.namespace_ident, $.full_ident), ";"),
 
     attribute_decl: ($) =>
       seq(
@@ -115,12 +113,7 @@ module.exports = grammar({
     enum_decl: ($) =>
       seq(
         repeat(field(FIELD_KEY.documentation, $.documentation)),
-        seq(
-          "enum",
-          field(FIELD_KEY.enum_name, $.identifier),
-          ":",
-          field(FIELD_KEY.enum_type, $.type),
-        ),
+        seq("enum", field(FIELD_KEY.enum_name, $.identifier), ":", field(FIELD_KEY.enum_type, $.type)),
         optional(field(FIELD_KEY.metadata, $.metadata)),
         "{",
         comma_separate(field(FIELD_KEY.enum_val_decl, $.enum_val_decl)),
@@ -138,15 +131,10 @@ module.exports = grammar({
         choice(
           seq(
             field(FIELD_KEY.union_field_decl, $.union_field_decl),
-            repeat(
-              seq(",", field(FIELD_KEY.union_field_decl, $.union_field_decl)),
-            ),
+            repeat(seq(",", field(FIELD_KEY.union_field_decl, $.union_field_decl))),
             optional(","),
           ),
-          field(
-            FIELD_KEY.field_without_type,
-            seq($.full_ident, repeat(seq(",", $.full_ident)), optional(",")),
-          ),
+          field(FIELD_KEY.field_without_type, seq($.full_ident, repeat(seq(",", $.full_ident)), optional(","))),
         ),
         "}",
       ),
@@ -163,35 +151,18 @@ module.exports = grammar({
         "}",
       ),
 
-    root_decl: ($) =>
-      seq("root_type", field(FIELD_KEY.root_type_ident, $.identifier), ";"),
+    root_decl: ($) => seq("root_type", field(FIELD_KEY.root_type_ident, $.identifier), ";"),
 
-    file_extension_decl: ($) =>
-      seq(
-        "file_extension",
-        field(FIELD_KEY.file_extension_constant, $.string_constant),
-        ";",
-      ),
+    file_extension_decl: ($) => seq("file_extension", field(FIELD_KEY.file_extension_constant, $.string_constant), ";"),
 
     file_identifier_decl: ($) =>
-      seq(
-        "file_identifier",
-        field(FIELD_KEY.file_identifier_constant, $.string_constant),
-        ";",
-      ),
+      seq("file_identifier", field(FIELD_KEY.file_identifier_constant, $.string_constant), ";"),
 
     value: ($) =>
       choice(
         field(FIELD_KEY.single_value, $.single_value),
         field(FIELD_KEY.object_value, $.object),
-        field(
-          FIELD_KEY.array_value,
-          seq(
-            "[",
-            comma_separate(field(FIELD_KEY.array_value_item, $.value)),
-            "]",
-          ),
-        ),
+        field(FIELD_KEY.array_value, seq("[", comma_separate(field(FIELD_KEY.array_value_item, $.value)), "]")),
       ),
 
     enum_val_decl: ($) =>
@@ -255,9 +226,7 @@ module.exports = grammar({
         seq(
           "[",
           field(FIELD_KEY.array_type, $.type),
-          optional(
-            seq(":", field(FIELD_KEY.array_type_fixed_length, $.int_lit)),
-          ),
+          optional(seq(":", field(FIELD_KEY.array_type_fixed_length, $.int_lit))),
           "]",
         ),
       ),
@@ -285,18 +254,10 @@ module.exports = grammar({
         ";",
       ),
 
-    metadata: ($) =>
-      seq(
-        "(",
-        comma_separate(field(FIELD_KEY.field_and_value, $.field_and_value)),
-        ")",
-      ),
+    metadata: ($) => seq("(", comma_separate(field(FIELD_KEY.field_and_value, $.field_and_value)), ")"),
 
     field_and_value: ($) =>
-      seq(
-        field(FIELD_KEY.field_key, $.identifier),
-        optional(seq(":", field(FIELD_KEY.field_value, $.single_value))),
-      ),
+      seq(field(FIELD_KEY.field_key, $.identifier), optional(seq(":", field(FIELD_KEY.field_value, $.single_value)))),
 
     // single_value = fullIdent | ( [ "-" | "+" ] intLit ) | ( [ "-" | "+" ] floatLit ) | strLit | boolLit
     single_value: ($) =>
@@ -307,12 +268,10 @@ module.exports = grammar({
       ),
 
     // ident = letter { letter | decimalDigit | "_" }
-    identifier: ($) =>
-      token(seq(letter, optional(repeat(choice(letter, decimal_digit, "_"))))),
+    identifier: ($) => token(seq(letter, optional(repeat(choice(letter, decimal_digit, "_"))))),
 
     // fullIdent = ident { "." ident }
-    full_ident: ($) =>
-      seq($.identifier, optional(repeat(seq(".", $.identifier)))),
+    full_ident: ($) => seq($.identifier, optional(repeat(seq(".", $.identifier)))),
 
     scalar: ($) => choice($.float_constant, $.int_constant, $.bool_constant),
 
@@ -332,12 +291,10 @@ module.exports = grammar({
     int_lit: ($) => choice($.decimal_lit, $.hex_lit),
 
     // decimalLit = ( "1" ... "9") { decimalDigit }
-    decimal_lit: ($) =>
-      choice(token(seq(/[1-9]/, repeat(decimal_digit))), token("0")),
+    decimal_lit: ($) => choice(token(seq(/[1-9]/, repeat(decimal_digit))), token("0")),
 
     // hexLit = "0" ( "x" | "X" ) hexDigit { hexDigit }
-    hex_lit: ($) =>
-      token(seq("0", choice("x", "X"), hex_digit, repeat(hex_digit))),
+    hex_lit: ($) => token(seq("0", choice("x", "X"), hex_digit, repeat(hex_digit))),
 
     // floatLit = ( decimals "." [ decimals ] [ exponent ] | decimals exponent | "."decimals [ exponent ] )
     //  | "inf" | "infinity" | "nan"
@@ -346,11 +303,7 @@ module.exports = grammar({
     float_lit: ($) => {
       const decimals = seq(decimal_digit, repeat(decimal_digit));
 
-      const exponent = seq(
-        choice("e", "E"),
-        optional(choice("+", "-")),
-        decimals,
-      );
+      const exponent = seq(choice("e", "E"), optional(choice("+", "-")), decimals);
 
       return choice(
         choice($.inf_token, $.nan_token),
@@ -368,32 +321,17 @@ module.exports = grammar({
 
     nan_token: ($) => token("nan"),
 
-    string_constant: ($) =>
-      seq(
-        '"',
-        repeat(choice(token.immediate(prec(1, /[^"\\]+/)), $.escape_sequence)),
-        '"',
-      ),
+    string_constant: ($) => seq('"', repeat(choice(token.immediate(prec(1, /[^"\\]+/)), $.escape_sequence)), '"'),
 
     escape_sequence: ($) =>
-      token.immediate(
-        seq(
-          "\\",
-          choice(
-            /[^xuU]/,
-            /\d{2,3}/,
-            /x[0-9a-fA-F]{2,}/,
-            /u[0-9a-fA-F]{4}/,
-            /U[0-9a-fA-F]{8}/,
-          ),
-        ),
-      ),
+      token.immediate(seq("\\", choice(/[^xuU]/, /\d{2,3}/, /x[0-9a-fA-F]{2,}/, /u[0-9a-fA-F]{4}/, /U[0-9a-fA-F]{8}/))),
 
     comment: ($) =>
       token(
         choice(
           prec(1, seq("//", /.*/)),
-          seq("/*", /[^*]*\*+([^/*][^*]*\*+)*/, "/"),
+          // `/*`, then anything in which no `*` is followed by `/`, then `*/`. ~keep
+          seq("/*", /([^*]|\*+[^*\/])*\*+\//),
         ),
       ),
   },

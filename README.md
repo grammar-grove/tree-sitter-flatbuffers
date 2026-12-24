@@ -1,21 +1,38 @@
 # tree-sitter-flatbuffers
 
-## Commands
+[![CI](https://github.com/grammar-grove/tree-sitter-flatbuffers/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-flatbuffers/actions/workflows/ci.yml)
 
-### Format
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for FlatBuffers, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-```
-npx prettier . --write
+## Origin
+
+Forked from [yuanchenxi95/tree-sitter-flatbuffers](https://github.com/yuanchenxi95/tree-sitter-flatbuffers), with its history. Upstream changes are
+merged in by hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
+
+## Use
+
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
+
+## Develop
+
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
+
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
 ```
 
-### Generate
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
 
-```
-npx tree-sitter generate
-```
+## License
 
-### Test
-
-```
-npx tree-sitter test
-```
+[MIT](LICENSE), with the upstream author's copyright retained, and that of Mitchell Hashimoto for the rules taken from
+[tree-sitter-proto](https://github.com/mitchellh/tree-sitter-proto). The schemas under `test/` taken from
+[google/flatbuffers](https://github.com/google/flatbuffers) are [Apache-2.0](LICENSE-Apache-2.0).
