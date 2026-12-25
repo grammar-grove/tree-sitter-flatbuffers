@@ -139,7 +139,7 @@ module.exports = grammar({
         optional(seq(":", field(FIELD_KEY.enum_type, $.type))),
         optional(field(FIELD_KEY.metadata, $.metadata)),
         "{",
-        optional(comma_separate(choice($.union_field_decl, $._union_member))),
+        optional(comma_separate(choice(field(FIELD_KEY.union_field_decl, $.union_field_decl), $._union_member))),
         optional(","),
         docs($),
         "}",
@@ -347,8 +347,9 @@ module.exports = grammar({
 
     string_constant: ($) =>
       choice(
-        seq('"', repeat(choice(token.immediate(prec(1, /[^"\\]+/)), $.escape_sequence)), '"'),
-        seq("'", repeat(choice(token.immediate(prec(1, /[^'\\]+/)), $.escape_sequence)), "'"),
+        // Above the `//` comment, so that a string may start with two slashes.
+        seq('"', repeat(choice(token.immediate(prec(2, /[^"\\]+/)), $.escape_sequence)), '"'),
+        seq("'", repeat(choice(token.immediate(prec(2, /[^'\\]+/)), $.escape_sequence)), "'"),
       ),
 
     escape_sequence: ($) =>

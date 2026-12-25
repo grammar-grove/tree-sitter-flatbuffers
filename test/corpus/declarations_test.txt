@@ -116,3 +116,37 @@ table _T { _f: [int] = []; }
       (type
         (type))
       (value))))
+
+================================================================================
+Union member fields and strings that start with two slashes
+================================================================================
+
+union U { a: A, B }
+table T { url: string = "//host"; other: string = '//'; }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (union_decl
+    union_name: (identifier)
+    union_field_decl: (union_field_decl
+      union_field_key: (identifier)
+      union_field_value: (type
+        full_ident: (full_ident
+          (identifier))))
+    field_without_type: (full_ident
+      (identifier)))
+  (type_decl
+    table_or_struct_name: (identifier)
+    field_declaration: (field_decl
+      field_key: (identifier)
+      field_type: (type)
+      field_value: (value
+        single_value: (single_value
+          string_constant: (string_constant))))
+    field_declaration: (field_decl
+      field_key: (identifier)
+      field_type: (type)
+      field_value: (value
+        single_value: (single_value
+          string_constant: (string_constant))))))

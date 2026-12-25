@@ -943,6 +943,16 @@
           }
         ]
       },
+      "union_field_decl": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "union_field_decl",
+            "named": true
+          }
+        ]
+      },
       "union_name": {
         "multiple": false,
         "required": true,
@@ -953,16 +963,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "union_field_decl",
-          "named": true
-        }
-      ]
     }
   },
   {
