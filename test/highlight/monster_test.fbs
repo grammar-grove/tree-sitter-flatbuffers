@@ -194,3 +194,7 @@ root_type Monster;
 file_identifier "MONS";
 file_extension "mon";
 
+
+native_include "native.h";
+// <- keyword
+//             ^ string

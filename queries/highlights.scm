@@ -1,5 +1,6 @@
 [
     "include"
+    "native_include"
     "namespace"
     "attribute"
     "table"
