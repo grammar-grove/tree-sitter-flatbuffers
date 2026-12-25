@@ -1,0 +1,118 @@
+================================================================================
+Documentation before every declaration and at the end
+================================================================================
+
+/// the namespace
+namespace A.B;
+/// the root
+root_type T;
+/// the attribute
+attribute "priority";
+table T {
+  a: int;
+  /// a trailing comment in the table
+}
+/// at the end of the file
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (namespace_decl
+    (documentation)
+    (full_ident
+      (identifier)
+      (identifier)))
+  (root_decl
+    (documentation)
+    (identifier))
+  (attribute_decl
+    (documentation)
+    (identifier))
+  (type_decl
+    (identifier)
+    (field_decl
+      (identifier)
+      (type))
+    (documentation))
+  (documentation))
+
+================================================================================
+Unions with underlying type, values and metadata, and empty blocks
+================================================================================
+
+union U : uint { A, B = 3 (k: "v") }
+union V { a: A (id: 1), B (deprecated), }
+union W {}
+enum E : int (bit_flags) {}
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (union_decl
+    (identifier)
+    (type)
+    (full_ident
+      (identifier))
+    (full_ident
+      (identifier))
+    (int_constant
+      (int_lit
+        (decimal_lit)))
+    (metadata
+      (field_and_value
+        (identifier)
+        (single_value
+          (string_constant)))))
+  (union_decl
+    (identifier)
+    (union_field_decl
+      (identifier)
+      (type
+        (full_ident
+          (identifier)))
+      (metadata
+        (field_and_value
+          (identifier)
+          (single_value
+            (scalar
+              (int_constant
+                (int_lit
+                  (decimal_lit))))))))
+    (full_ident
+      (identifier))
+    (metadata
+      (field_and_value
+        (identifier))))
+  (union_decl
+    (identifier))
+  (enum_decl
+    (identifier)
+    (type)
+    (metadata
+      (field_and_value
+        (identifier)))))
+
+================================================================================
+Includes after declarations, native_include, single quotes and empty array defaults
+================================================================================
+
+namespace;
+include 'a.fbs';
+native_include "a.h";
+table _T { _f: [int] = []; }
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (namespace_decl)
+  (include
+    (string_constant))
+  (native_include
+    (string_constant))
+  (type_decl
+    (identifier)
+    (field_decl
+      (identifier)
+      (type
+        (type))
+      (value))))

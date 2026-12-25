@@ -6,8 +6,12 @@ const letter = /[a-zA-Z]/,
   octal_digit = /[0-7]/,
   hex_digit = /[0-9A-Fa-f]/;
 
-function comma_separate(x) {
-  return seq(x, repeat(seq(",", x)));
+function comma_separate(...x) {
+  return seq(...x, repeat(seq(",", ...x)));
+}
+
+function docs($) {
+  return repeat(field(FIELD_KEY.documentation, $.documentation));
 }
 
 const FIELD_KEY = {
@@ -64,110 +68,128 @@ module.exports = grammar({
     //  file_identifier_decl | attribute_decl | rpc_decl | object )*
     source_file: ($) =>
       seq(
-        repeat($.include),
-        optional(
-          repeat(
-            choice(
-              $.namespace_decl,
-              $.type_decl,
-              $.enum_decl,
-              // Different from the spec since it is outdated.
-              $.union_decl,
-              $.root_decl,
-              $.file_extension_decl,
-              $.file_identifier_decl,
-              $.attribute_decl,
-              $.rpc_decl,
-              $.object,
-            ),
+        repeat(
+          choice(
+            $.include,
+            $.native_include,
+            $.namespace_decl,
+            $.type_decl,
+            $.enum_decl,
+            // Different from the spec since it is outdated.
+            $.union_decl,
+            $.root_decl,
+            $.file_extension_decl,
+            $.file_identifier_decl,
+            $.attribute_decl,
+            $.rpc_decl,
+            $.object,
           ),
         ),
+        docs($),
       ),
 
     documentation: ($) => token(seq("///", /.*/)),
-    include: ($) => seq("include", field(FIELD_KEY.include_name, $.string_constant), ";"),
+    include: ($) => seq(docs($), "include", field(FIELD_KEY.include_name, $.string_constant), ";"),
 
-    namespace_decl: ($) => seq("namespace", field(FIELD_KEY.namespace_ident, $.full_ident), ";"),
+    native_include: ($) => seq(docs($), "native_include", field(FIELD_KEY.include_name, $.string_constant), ";"),
+
+    namespace_decl: ($) => seq(docs($), "namespace", optional(field(FIELD_KEY.namespace_ident, $.full_ident)), ";"),
 
     attribute_decl: ($) =>
       seq(
+        docs($),
         "attribute",
         choice(
           field(FIELD_KEY.attribute_name, $.identifier),
           seq('"', field(FIELD_KEY.attribute_name, $.identifier), '"'),
+          seq("'", field(FIELD_KEY.attribute_name, $.identifier), "'"),
         ),
         ";",
       ),
 
     type_decl: ($) =>
       seq(
-        repeat(field(FIELD_KEY.documentation, $.documentation)),
+        docs($),
         field(FIELD_KEY.table_or_struct_declaration, choice("table", "struct")),
         field(FIELD_KEY.table_or_struct_name, $.identifier),
         optional(field(FIELD_KEY.metadata, $.metadata)),
         "{",
         repeat(field(FIELD_KEY.field_declaration, $.field_decl)),
+        docs($),
         "}",
       ),
 
     enum_decl: ($) =>
       seq(
-        repeat(field(FIELD_KEY.documentation, $.documentation)),
+        docs($),
         seq("enum", field(FIELD_KEY.enum_name, $.identifier), ":", field(FIELD_KEY.enum_type, $.type)),
         optional(field(FIELD_KEY.metadata, $.metadata)),
         "{",
-        comma_separate(field(FIELD_KEY.enum_val_decl, $.enum_val_decl)),
+        optional(comma_separate(field(FIELD_KEY.enum_val_decl, $.enum_val_decl))),
         optional(","),
+        docs($),
         "}",
       ),
 
     union_decl: ($) =>
       seq(
-        repeat(field(FIELD_KEY.documentation, $.documentation)),
+        docs($),
         "union",
         field(FIELD_KEY.union_name, $.identifier),
+        optional(seq(":", field(FIELD_KEY.enum_type, $.type))),
         optional(field(FIELD_KEY.metadata, $.metadata)),
         "{",
-        choice(
-          seq(
-            field(FIELD_KEY.union_field_decl, $.union_field_decl),
-            repeat(seq(",", field(FIELD_KEY.union_field_decl, $.union_field_decl))),
-            optional(","),
-          ),
-          field(FIELD_KEY.field_without_type, seq($.full_ident, repeat(seq(",", $.full_ident)), optional(","))),
-        ),
+        optional(comma_separate(choice($.union_field_decl, $._union_member))),
+        optional(","),
+        docs($),
         "}",
+      ),
+
+    _union_member: ($) =>
+      seq(
+        docs($),
+        field(FIELD_KEY.field_without_type, $.full_ident),
+        optional(seq("=", field(FIELD_KEY.enum_int_constant, $.int_constant))),
+        optional(field(FIELD_KEY.metadata, $.metadata)),
       ),
 
     object: ($) =>
       seq(
         "{",
-        comma_separate(
-          repeat(field(FIELD_KEY.documentation, $.documentation)),
-          field(FIELD_KEY.object_key, $.identifier),
-          ":",
-          field(FIELD_KEY.object_value, $.value),
+        optional(
+          comma_separate(
+            docs($),
+            field(FIELD_KEY.object_key, $.identifier),
+            ":",
+            field(FIELD_KEY.object_value, $.value),
+          ),
         ),
+        optional(","),
+        docs($),
         "}",
       ),
 
-    root_decl: ($) => seq("root_type", field(FIELD_KEY.root_type_ident, $.identifier), ";"),
+    root_decl: ($) => seq(docs($), "root_type", field(FIELD_KEY.root_type_ident, $.identifier), ";"),
 
-    file_extension_decl: ($) => seq("file_extension", field(FIELD_KEY.file_extension_constant, $.string_constant), ";"),
+    file_extension_decl: ($) =>
+      seq(docs($), "file_extension", field(FIELD_KEY.file_extension_constant, $.string_constant), ";"),
 
     file_identifier_decl: ($) =>
-      seq("file_identifier", field(FIELD_KEY.file_identifier_constant, $.string_constant), ";"),
+      seq(docs($), "file_identifier", field(FIELD_KEY.file_identifier_constant, $.string_constant), ";"),
 
     value: ($) =>
       choice(
         field(FIELD_KEY.single_value, $.single_value),
         field(FIELD_KEY.object_value, $.object),
-        field(FIELD_KEY.array_value, seq("[", comma_separate(field(FIELD_KEY.array_value_item, $.value)), "]")),
+        field(
+          FIELD_KEY.array_value,
+          seq("[", optional(comma_separate(field(FIELD_KEY.array_value_item, $.value))), optional(","), "]"),
+        ),
       ),
 
     enum_val_decl: ($) =>
       seq(
-        repeat(field(FIELD_KEY.documentation, $.documentation)),
+        docs($),
         field(FIELD_KEY.enum_key, $.identifier),
         optional(seq("=", field(FIELD_KEY.enum_int_constant, $.int_constant))),
         optional(field(FIELD_KEY.metadata, $.metadata)),
@@ -175,7 +197,7 @@ module.exports = grammar({
 
     field_decl: ($) =>
       seq(
-        repeat(field(FIELD_KEY.documentation, $.documentation)),
+        docs($),
         field(FIELD_KEY.field_key, $.identifier),
         ":",
         field(FIELD_KEY.field_type, $.type),
@@ -192,10 +214,11 @@ module.exports = grammar({
 
     union_field_decl: ($) =>
       seq(
-        repeat(field(FIELD_KEY.documentation, $.documentation)),
+        docs($),
         field(FIELD_KEY.union_field_key, $.identifier),
         ":",
         field(FIELD_KEY.union_field_value, $.type),
+        optional(field(FIELD_KEY.metadata, $.metadata)),
       ),
 
     type: ($) =>
@@ -233,17 +256,18 @@ module.exports = grammar({
 
     rpc_decl: ($) =>
       seq(
-        repeat(field(FIELD_KEY.documentation, $.documentation)),
+        docs($),
         "rpc_service",
         field(FIELD_KEY.rpc_name, $.identifier),
         "{",
         field(FIELD_KEY.rpc_method, repeat($.rpc_method)),
+        docs($),
         "}",
       ),
 
     rpc_method: ($) =>
       seq(
-        repeat(field(FIELD_KEY.documentation, $.documentation)),
+        docs($),
         field(FIELD_KEY.rpc_method_name, $.identifier),
         "(",
         field(FIELD_KEY.rpc_parameter, $.identifier),
@@ -267,8 +291,8 @@ module.exports = grammar({
         field(FIELD_KEY.full_ident, $.full_ident),
       ),
 
-    // ident = letter { letter | decimalDigit | "_" }
-    identifier: ($) => token(seq(letter, optional(repeat(choice(letter, decimal_digit, "_"))))),
+    // ident = ( letter | "_" ) { letter | decimalDigit | "_" }; flatc accepts a leading underscore.
+    identifier: ($) => token(seq(choice(letter, "_"), repeat(choice(letter, decimal_digit, "_")))),
 
     // fullIdent = ident { "." ident }
     full_ident: ($) => seq($.identifier, optional(repeat(seq(".", $.identifier)))),
@@ -321,7 +345,11 @@ module.exports = grammar({
 
     nan_token: ($) => token("nan"),
 
-    string_constant: ($) => seq('"', repeat(choice(token.immediate(prec(1, /[^"\\]+/)), $.escape_sequence)), '"'),
+    string_constant: ($) =>
+      choice(
+        seq('"', repeat(choice(token.immediate(prec(1, /[^"\\]+/)), $.escape_sequence)), '"'),
+        seq("'", repeat(choice(token.immediate(prec(1, /[^'\\]+/)), $.escape_sequence)), "'"),
+      ),
 
     escape_sequence: ($) =>
       token.immediate(seq("\\", choice(/[^xuU]/, /\d{2,3}/, /x[0-9a-fA-F]{2,}/, /u[0-9a-fA-F]{4}/, /U[0-9a-fA-F]{8}/))),

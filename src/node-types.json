@@ -12,6 +12,16 @@
             "named": true
           }
         ]
+      },
+      "documentation": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "documentation",
+            "named": true
+          }
+        ]
       }
     }
   },
@@ -75,7 +85,7 @@
       },
       "enum_val_decl": {
         "multiple": true,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "enum_val_decl",
@@ -227,6 +237,16 @@
     "type": "file_extension_decl",
     "named": true,
     "fields": {
+      "documentation": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "documentation",
+            "named": true
+          }
+        ]
+      },
       "file_extension_constant": {
         "multiple": false,
         "required": true,
@@ -243,6 +263,16 @@
     "type": "file_identifier_decl",
     "named": true,
     "fields": {
+      "documentation": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "documentation",
+            "named": true
+          }
+        ]
+      },
       "file_identifier_constant": {
         "multiple": false,
         "required": true,
@@ -312,6 +342,16 @@
     "type": "include",
     "named": true,
     "fields": {
+      "documentation": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "documentation",
+            "named": true
+          }
+        ]
+      },
       "include_name": {
         "multiple": false,
         "required": true,
@@ -387,12 +427,48 @@
     "type": "namespace_decl",
     "named": true,
     "fields": {
+      "documentation": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "documentation",
+            "named": true
+          }
+        ]
+      },
       "namespace_ident": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "full_ident",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "native_include",
+    "named": true,
+    "fields": {
+      "documentation": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "documentation",
+            "named": true
+          }
+        ]
+      },
+      "include_name": {
         "multiple": false,
         "required": true,
         "types": [
           {
-            "type": "full_ident",
+            "type": "string_constant",
             "named": true
           }
         ]
@@ -409,6 +485,26 @@
         "types": [
           {
             "type": "documentation",
+            "named": true
+          }
+        ]
+      },
+      "object_key": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "object_value": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "value",
             "named": true
           }
         ]
@@ -438,6 +534,16 @@
     "type": "root_decl",
     "named": true,
     "fields": {
+      "documentation": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "documentation",
+            "named": true
+          }
+        ]
+      },
       "root_type_ident": {
         "multiple": false,
         "required": true,
@@ -605,7 +711,18 @@
     "type": "source_file",
     "named": true,
     "root": true,
-    "fields": {},
+    "fields": {
+      "documentation": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "documentation",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
       "required": false,
@@ -632,6 +749,10 @@
         },
         {
           "type": "namespace_decl",
+          "named": true
+        },
+        {
+          "type": "native_include",
           "named": true
         },
         {
@@ -782,14 +903,30 @@
           }
         ]
       },
-      "field_without_type": {
+      "enum_int_constant": {
         "multiple": true,
         "required": false,
         "types": [
           {
-            "type": ",",
-            "named": false
-          },
+            "type": "int_constant",
+            "named": true
+          }
+        ]
+      },
+      "enum_type": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type",
+            "named": true
+          }
+        ]
+      },
+      "field_without_type": {
+        "multiple": true,
+        "required": false,
+        "types": [
           {
             "type": "full_ident",
             "named": true
@@ -797,21 +934,11 @@
         ]
       },
       "metadata": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "metadata",
-            "named": true
-          }
-        ]
-      },
-      "union_field_decl": {
         "multiple": true,
         "required": false,
         "types": [
           {
-            "type": "union_field_decl",
+            "type": "metadata",
             "named": true
           }
         ]
@@ -826,6 +953,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "union_field_decl",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -838,6 +975,16 @@
         "types": [
           {
             "type": "documentation",
+            "named": true
+          }
+        ]
+      },
+      "metadata": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "metadata",
             "named": true
           }
         ]
@@ -924,6 +1071,10 @@
   },
   {
     "type": "\"",
+    "named": false
+  },
+  {
+    "type": "'",
     "named": false
   },
   {
@@ -1078,6 +1229,10 @@
   {
     "type": "nan_token",
     "named": true
+  },
+  {
+    "type": "native_include",
+    "named": false
   },
   {
     "type": "plus_token",
